@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm'),E=require('./dist/engine.js'),D=JSON.parse(fs.readFileSync('dist/snapshot.json'));
+const ring=[[0,0],[2,0],[2,2],[0,2],[0,0]];
+assert(E.inside(1,1,ring));assert(E.inside(0,1,ring));assert(E.inside(0,0,ring));assert(!E.inside(3,1,ring));
+const s={id:1,place:'skaftafell',time:'08:00',duration:60,fixed:false};
+assert.equal(E.assess(s,'2026-11-14',D).status,'warning');
+assert.equal(E.assess({...s,time:'11:00'},'2026-11-14',D).status,'none');
+assert.equal(E.assess({...s,time:'10:30'},'2026-11-14',D).status,'warning');
+assert.equal(E.assess({...s,time:'04:00'},'2026-11-14',D).status,'none');
+assert.equal(E.assess(s,'2027-01-01',D).status,'unknown');
+assert.equal(E.assess(s,'2026-11-14',{...D,destinations:[{...D.destinations[0],lon:0,lat:0}]}).status,'none');
+const plan=[s,{id:2,place:'fjallsarlon',time:'10:00',duration:60,fixed:false},{id:3,place:'jokulsarlon',time:'13:00',duration:60,fixed:false}];
+const refined=E.refine(plan,'2026-11-14',D,{maxDelay:240,buffer:45,finish:1080});
+assert.deepEqual(refined.stops.map(s=>s.time),['11:00','12:45','14:30']);assert(refined.stops.every(s=>E.assess(s,'2026-11-14',D).status==='none'));
+const locked=E.refine([{...s,fixed:true}],'2026-11-14',D,{maxDelay:240,buffer:45,finish:1080});assert.equal(locked.stops[0].time,'08:00');assert.equal(locked.changes[0].kind,'unresolved');
+const unknown=E.refine([s],'2027-01-01',D,{maxDelay:240,buffer:45,finish:1080});assert.equal(unknown.changes[0].kind,'unresolved');
+const limited=E.refine([s],'2026-11-14',D,{maxDelay:120,buffer:45,finish:1080});assert.equal(limited.changes[0].kind,'unresolved');
+// Exercise page rendering and actions with DOM stubs, not a substitute for browser QA.
+const elements=new Map();const document={querySelector(s){if(!elements.has(s))elements.set(s,{value:'',innerHTML:'',textContent:'',addEventListener(){},scrollIntoView(){}});return elements.get(s)}};
+const c=vm.createContext({document,TRIP_DATA:D,TripEngine:E,console});vm.runInContext(fs.readFileSync('dist/app.js','utf8'),c);vm.runInContext('refine()',c);assert(document.querySelector('#refinement').innerHTML.includes('11:00'));assert(document.querySelector('#results').innerHTML.includes('2 stops need attention'));
+console.log('PASS: real warning overlap, boundary points, interval boundaries, partial overlap, out-of-area, out-of-window, refinement, fixed booking, delay limit, page rendering.');
