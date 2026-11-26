@@ -1,5 +1,25 @@
 # Iceland Trip Check prototype
 
+## The problem
+
+Iceland's weather and hazards change quickly, and travellers often plan a day of stops (say, a glacier lagoon and a waterfall on the southeast coast) days ahead. The Icelandic Met Office (IMO) publishes official warnings, volcano status and forecasts. But they are scattered across separate services, they are drawn as map areas rather than your stops, and some of the data is old without looking it. A visitor has to work out by hand whether a warning covers a specific place at a specific time.
+
+Two further problems make this worse:
+
+- **Stale data looks current.** The weather-station list includes hundreds of closed stations, and some active ones return nothing. The Öræfajökull volcano status was last published on 1 Jan 2025. Without dates and ages, an old reading can pass for a current one.
+- **Safety-sounding answers are easy to over-trust.** A "no warning found" result can be mistaken for "safe".
+
+## What this prototype does
+
+Trip Check takes a dated itinerary and checks each stop against official IMO data:
+
+1. It matches each stop's location and visit time to warning areas and validity periods, and shows the original notice as evidence.
+2. It suggests provisional later times that avoid the recorded warnings, within your own limits (maximum delay, gap between stops, finish time, fixed bookings), and says what it could not resolve.
+3. On request it fetches live warnings, volcano status and forecasts from the nearest *active* station. It shows when each source's data is from, with year and age. It skips stations that are closed or not returning data, and flags old notices.
+4. It lists what was not checked (road closures, routes, daylight, opening hours, volcanic hazard areas). It does not give a safety score.
+
+It is a hackathon prototype, not travel guidance. Official sources remain authoritative.
+
 Open `dist/index.html` in a browser (no installation), or run it in Docker (see below). Hosted privately with Sites.
 
 ## Screenshots
