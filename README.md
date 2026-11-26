@@ -2,6 +2,24 @@
 
 Open `dist/index.html` in a browser (no installation), or run it in Docker (see below). Hosted privately with Sites.
 
+## Screenshots
+
+Captured from the Docker container (http://127.0.0.1:8090) in headless Chrome on 26 Nov 2026.
+
+**Saved-data demo.** Two stops overlap the saved wind warning; the third does not.
+
+![Saved-data demo: itinerary, warning area map and findings](docs/01-saved-demo.png)
+
+**Revised schedule.** Provisional later times, with the reason for each change.
+
+![Revised schedule proposal](docs/02-revised-schedule.png)
+
+**Live data.** Every source shows when its data is from, with year and age. The Öræfajökull notice is flagged as old (published 1 Jan 2025). Closer stations that returned no forecast (Kvísker) are shown as skipped, and the next active station is used.
+
+![Live data panel with data-as-of times, old-notice badges and station fallback](docs/03-live-data.png)
+
+The live panel shows whatever IMO returns at the time, so it will differ when you run it. Regenerate the images after UI changes.
+
 ## Try it
 
 1. Start with the prepared 14 November 2026 southeast-coast itinerary.
@@ -38,6 +56,7 @@ Run `node check.cjs && node check-live.cjs` from this folder (the Docker build a
 - `dist/live.js`: live-data panel.
 - `dist/data.js` / `dist/snapshot.json`: equivalent saved dataset copies.
 - `Dockerfile`, `docker-compose.yml`, `nginx.conf`: container build and server config.
+- `docs/`: README screenshots.
 
 ## Live-data panel
 

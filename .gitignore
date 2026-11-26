@@ -1,0 +1,20 @@
+# macOS / editors
+.DS_Store
+.vscode/
+.idea/
+
+# Node (no dependencies today, but keep any future install out of git)
+node_modules/
+npm-debug.log*
+
+# Secrets and local overrides (docker compose reads .env, e.g. TRIP_CHECK_PORT)
+.env
+.env.*
+
+# Logs, temp files and headless-browser profiles from local testing
+*.log
+tmp/
+chrome-prof*/
+
+# Packaged copies
+*.tar.gz
