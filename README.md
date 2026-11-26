@@ -1,6 +1,6 @@
 # Iceland Trip Check prototype
 
-Open `dist/index.html` in a browser. No installation is required. Hosted privately with Sites.
+Open `dist/index.html` in a browser (no installation), or run it in Docker (see below). Hosted privately with Sites.
 
 ## Try it
 
@@ -27,7 +27,7 @@ No forecasts, route checks, road closures, daylight, opening-hours checks or vol
 
 ## Checks
 
-Run `node check.cjs` from this folder. Checks cover real data overlap, geographic boundaries, interval boundaries, partial overlap, outside areas, unavailable dates, delay limits, fixed bookings and page rendering through DOM stubs. Browser visual QA is a separate check.
+Run `node check.cjs && node check-live.cjs` from this folder (the Docker build also runs both). Checks cover freshness boundaries (injectable clock), station fallback, provenance labels, escaping, overlapping runs, real data overlap, geographic boundaries, interval boundaries, partial overlap, outside areas, unavailable dates, delay limits, fixed bookings and page rendering through DOM stubs. Browser visual QA is a separate check.
 
 ## Files
 
@@ -35,4 +35,32 @@ Run `node check.cjs` from this folder. Checks cover real data overlap, geographi
 - `dist/style.css`: responsive styles.
 - `dist/engine.js`: matching and scheduling rules.
 - `dist/app.js`: interface actions and evidence display.
+- `dist/live.js`: live-data panel.
 - `dist/data.js` / `dist/snapshot.json`: equivalent saved dataset copies.
+- `Dockerfile`, `docker-compose.yml`, `nginx.conf`: container build and server config.
+
+## Live-data panel
+
+The separate live panel requests CAP warnings, the ORA volcano record and station forecasts via the public XML service, straight from the browser (IMO allows cross-origin requests). It makes no automatic background requests and needs no API key. Forecasts, warnings and volcano records are never mixed with the saved demo; failed sources stay unavailable.
+
+Starting a new live check (or editing/resetting the plan) discards any check still in flight; only the latest run renders. The fetch button is disabled while a check runs.
+
+Freshness rules (prototype heuristics, not official accuracy limits; constants sit at the top of `dist/live.js`):
+
+- A forecast is rejected if it was issued more than 12 hours ago or more than 15 minutes in the future. Forecasts older than 6 hours are labelled "Aging". The arrival must lie inside the returned forecast period and within 90 minutes of a sample. Visits already more than 90 minutes in the past get no forecast.
+- Station choice: only active stations (`ending` null) of type `sk` or `sj` with finite coordinates are eligible (`ur` stations return no forecasts and are excluded; change `ELIGIBLE_TYPES` to alter this). The three nearest within 50 km are tried per stop in distance order; each must pass every check above, otherwise the next is tried. Skipped stations and reasons are shown on the card.
+- Every source shows "Data as of" with date, year, UTC time and age; the request time is shown separately. Ages use the device clock, and a notice appears if source times are in the future.
+- Volcano ground status and aviation colour code older than 30 days are badged "Old notice: may not reflect today"; a midnight (00:00) stamp is flagged as an approximate date. The saved-demo volcano card shows its age relative to the snapshot date.
+- CAP alerts that are expired, cancelled or superseded are ignored (and counted); alerts sent over 48 hours ago are badged; an empty or non-matching response states how many alerts were returned and how new they are, and that this is not proof that none apply.
+
+Verified end to end in headless Chrome against the Docker container on 26 Nov 2026: warnings, volcano status and forecasts for all three demo stops loaded with no console errors under the container's Content Security Policy.
+
+## Run with Docker
+
+```sh
+docker compose up -d --build        # http://127.0.0.1:8090
+TRIP_CHECK_PORT=9000 docker compose up -d   # other host port
+docker compose down
+```
+
+The build runs `check.cjs` and `check-live.cjs` first and fails if any check fails. It then serves only `dist/` from unprivileged nginx (port 8080 inside the container) on a read-only filesystem. The server sends a strict CSP whose `connect-src` allows only `api.vedur.is` and `xmlweather.vedur.is`. `/healthz` backs the container healthcheck. The port is bound to localhost only.

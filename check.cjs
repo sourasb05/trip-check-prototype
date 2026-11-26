@@ -17,4 +17,5 @@ const limited=E.refine([s],'2026-11-14',D,{maxDelay:120,buffer:45,finish:1080});
 // Exercise page rendering and actions with DOM stubs, not a substitute for browser QA.
 const elements=new Map();const document={querySelector(s){if(!elements.has(s))elements.set(s,{value:'',innerHTML:'',textContent:'',addEventListener(){},scrollIntoView(){}});return elements.get(s)}};
 const c=vm.createContext({document,TRIP_DATA:D,TripEngine:E,console});vm.runInContext(fs.readFileSync('dist/app.js','utf8'),c);vm.runInContext('refine()',c);assert(document.querySelector('#refinement').innerHTML.includes('11:00'));assert(document.querySelector('#results').innerHTML.includes('2 stops need attention'));
+const vol=document.querySelector('#volcano').innerHTML;assert(vol.includes('Published 1 Jan 2025, 00:00 UTC (680 days before this snapshot was saved)')&&vol.includes('class="stale"'));
 console.log('PASS: real warning overlap, boundary points, interval boundaries, partial overlap, out-of-area, out-of-window, refinement, fixed booking, delay limit, page rendering.');

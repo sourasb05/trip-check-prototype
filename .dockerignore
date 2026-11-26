@@ -1,0 +1,7 @@
+.git
+.openai
+*.md
+*.tar.gz
+Dockerfile
+docker-compose.yml
+.dockerignore

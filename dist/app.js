@@ -1,7 +1,7 @@
 'use strict';
 const D=TRIP_DATA,E=TripEngine,$=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dt=s=>new Date(s).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
+const dt=s=>new Date(s).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
 let seq=3,stops=[],proposal=null,original=null;
 const place=s=>D.destinations.find(p=>p.id===s.place);
 function source(a){return 'https://api.vedur.is/cap/capbroker/sender/'+encodeURIComponent(a.sender)+'/identifier/'+encodeURIComponent(a.identifier)+'/sent/'+encodeURIComponent(a.sent)+'/json';}
@@ -47,6 +47,6 @@ $('#refinement').addEventListener('click',e=>{
  if(e.target.closest('#apply')&&proposal){stops=proposal.stops.map(s=>({...s}));renderStops();check();$('#input-error').textContent='Provisional times applied. Remaining checks are still unavailable.';}
  if(e.target.closest('#download')&&proposal){const file={title:'Iceland Trip Check — provisional saved-data plan',date:$('#date').value,source:D.source,original,proposed:proposal.stops,changes:proposal.changes,findings:proposal.stops.map(s=>({stop:place(s).name,...E.assess(s,$('#date').value,D)})),notAssessed:['Forecast','Road closures','Route','Opening hours','Daylight','Volcanic hazard areas'],schedulingBufferMinutes:+$('#buffer').value};const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(file,null,2)],{type:'application/json'}));a.href=u;a.download='iceland-provisional-plan.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 });
-const v=D.volcano,ground=v.vals?.current,air=v.vona?.current;
-$('#volcano').innerHTML=`<p><b>Ground:</b> ${ground?'Level '+ground.alert_level_info.level+' · '+esc(ground.alert_level_info.description_en):'Not supplied'}<br><b>Aviation:</b> ${esc(air?.aviation_color?.code||'Not supplied')}</p><p>Ground notice: ${ground?dt(ground.published_at):'Unavailable'}<br>Saved on ${dt(D.volcanoSource.retrieved_at_utc)}</p><a href="https://api.vedur.is/volcanoes/volcanoes/ORA" target="_blank" rel="noopener">Official volcano record ↗</a>`;
+const v=D.volcano,ground=v.vals?.current,air=v.vona?.current,age=Date.parse(D.volcanoSource.retrieved_at_utc)-Date.parse(ground?.published_at);
+$('#volcano').innerHTML=`<p><b>Ground:</b> ${ground?'Level '+ground.alert_level_info.level+' · '+esc(ground.alert_level_info.description_en):'Not supplied'}<br><b>Aviation:</b> ${esc(air?.aviation_color?.code||'Not supplied')}</p><p>${ground?'Published '+dt(ground.published_at)+(Number.isFinite(age)?' ('+Math.floor(age/864e5)+' days before this snapshot was saved)'+(age>30*864e5?' <span class="stale">Old notice: may not reflect today</span>':''):''):'Ground notice: Unavailable'}<br>Saved on ${dt(D.volcanoSource.retrieved_at_utc)}</p><a href="https://api.vedur.is/volcanoes/volcanoes/ORA" target="_blank" rel="noopener">Official volcano record ↗</a>`;
 reset();

@@ -1,0 +1,11 @@
+services:
+  trip-check:
+    build: .
+    image: iceland-trip-check:latest
+    container_name: iceland-trip-check
+    ports:
+      - "127.0.0.1:${TRIP_CHECK_PORT:-8090}:8080"   # local machine only; override with TRIP_CHECK_PORT
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped
